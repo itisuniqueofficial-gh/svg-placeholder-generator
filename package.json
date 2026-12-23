@@ -1,0 +1,22 @@
+{
+  "name": "svg-placeholder-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fast, lightweight, customizable SVG placeholder image generator powered by Cloudflare Workers.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check src/index.js && node --check src/router.js && node --check src/api/image.js && node --check src/core/svg-generator.js && node --check src/core/text-layout.js && node --check src/core/colors.js && node --check src/core/validation.js && node --check src/utils/cache.js && node --check src/utils/response.js && node --check src/utils/escaping.js && node --check src/docs/page.js && node --check src/docs/scripts.js && node --check src/docs/styles.js && node --check src/config/limits.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "ci": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.36.0"
+  }
+}
