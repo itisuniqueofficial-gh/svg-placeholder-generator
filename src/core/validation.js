@@ -5,6 +5,8 @@
 import { LIMITS, DEFAULTS, ALLOWED_FONTS, PATTERN_TYPES } from '../config/limits.js';
 import { parseColor, pickForeground } from './colors.js';
 
+export const ALIGN_VALUES = ['left', 'center', 'right'];
+
 function toInt(value) {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value === 'number') {
@@ -121,6 +123,29 @@ export function parseBooleanFlag(value) {
   return str === '1' || str === 'true' || str === 'yes' || str === 'on' || str === '';
 }
 
+export function parseRadius(value) {
+  if (value === null || value === undefined || value === '') return ok(DEFAULTS.radius);
+  const n = toInt(value);
+  if (n === null || !Number.isFinite(n) || Number.isNaN(n)) return fail('Invalid radius.');
+  if (n < 0 || n > LIMITS.MAX_RADIUS) return fail(`Radius must be between 0 and ${LIMITS.MAX_RADIUS}.`);
+  return ok(n);
+}
+
+export function parseAlign(value) {
+  if (value === null || value === undefined || value === '') return ok('center');
+  const str = String(value).trim().toLowerCase();
+  if (!ALIGN_VALUES.includes(str)) return fail(`Invalid align. Allowed values: ${ALIGN_VALUES.join(', ')}.`);
+  return ok(str);
+}
+
+export function parseTransparent(value) {
+  if (value === null || value === undefined || value === '') return ok(DEFAULTS.transparent);
+  const str = String(value).trim().toLowerCase();
+  if (['1','true','yes','on'].includes(str)) return ok(true);
+  if (['0','false','no','off'].includes(str)) return ok(false);
+  return fail('Invalid transparent value. Use true/false or 1/0.');
+}
+
 export function parseText(value, width, height) {
   if (value === null || value === undefined) {
     return ok(`${width} × ${height}`);
@@ -162,14 +187,19 @@ export function parseImageOptions(raw) {
   const width = widthResult.value;
   const height = heightResult.value;
 
+  const transparentResult = parseTransparent(raw.transparent ?? raw.tp);
+  if (!transparentResult.ok) return transparentResult;
+  const transparent = transparentResult.value;
+
   const bgResult = parseBg(raw.bg ?? raw.background);
   if (!bgResult.ok) return bgResult;
   const bg = bgResult.value;
 
+  const explicitFg = !(raw.fg === undefined && raw.foreground === undefined && raw.color === undefined) && String(raw.fg ?? raw.foreground ?? raw.color ?? '').trim() !== '';
   const fgResult = parseFg(raw.fg ?? raw.foreground ?? raw.color, bg);
   if (!fgResult.ok) return fgResult;
 
-  const textResult = parseText(raw.text ?? raw.label, width, height);
+  const textResult = parseText(raw.text ?? raw.label ?? raw.txt, width, height);
   if (!textResult.ok) return textResult;
 
   const fontResult = parseFont(raw.font);
@@ -178,7 +208,8 @@ export function parseImageOptions(raw) {
   const weightResult = parseFontWeight(raw.weight ?? raw.fw);
   if (!weightResult.ok) return weightResult;
 
-  const fontSizeResult = parseFontSize(raw.fs ?? raw.fontSize ?? raw.size, width, height);
+  const fontSizeRaw = raw.fs ?? raw.fontSize ?? raw.size;
+  const fontSizeResult = parseFontSize(fontSizeRaw, width, height);
   if (!fontSizeResult.ok) return fontSizeResult;
 
   const linesResult = parseLines(raw.lines);
@@ -186,6 +217,12 @@ export function parseImageOptions(raw) {
 
   const patternResult = parsePattern(raw.pattern);
   if (!patternResult.ok) return patternResult;
+
+  const radiusResult = parseRadius(raw.radius ?? raw.r);
+  if (!radiusResult.ok) return radiusResult;
+
+  const alignResult = parseAlign(raw.align);
+  if (!alignResult.ok) return alignResult;
 
   const nocache = parseBooleanFlag(raw.nocache ?? raw.noCache);
 
@@ -201,17 +238,28 @@ export function parseImageOptions(raw) {
     lines: linesResult.value,
     pattern: patternResult.value,
     nocache,
+    radius: radiusResult.value,
+    transparent,
+    align: alignResult.value,
+    _explicitFg: explicitFg,
+    _explicitFontSize: !(fontSizeRaw === null || fontSizeRaw === undefined || fontSizeRaw === ''),
   });
 }
 
 /**
- * Parse a "/{w}x{h}" path segment. Returns { ok, value: {w,h} } or error.
+ * Parse a "/{w}x{h}" path segment. Returns {w,h} object or null.
  */
 export function parseDimensionsPath(pathname) {
-  const match = pathname.match(/^\/(\d{1,5})x(\d{1,5})\/?$/i);
+  const match = pathname.match(/^\/(\d{1,5})x(\d{1,5})$/i);
   if (!match) return null;
-  return {
-    w: match[1],
-    h: match[2],
-  };
+  return { w: match[1], h: match[2] };
+}
+
+/**
+ * Parse dimension-like alias paths such as /300 or /300x200.json? (we reject extensions).
+ */
+export function parseFlexibleDimensionPath(pathname) {
+  const m = pathname.match(/^\/(\d{1,5})(?:x(\d{1,5}))?$/i);
+  if (!m) return null;
+  return { w: m[1], h: m[2] ?? m[1] };
 }

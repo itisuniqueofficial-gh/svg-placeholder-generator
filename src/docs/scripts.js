@@ -49,6 +49,8 @@ export const CLIENT_SCRIPT = String.raw`(function () {
     var fs = val('f-fs');
     var lines = val('f-lines');
     var pattern = val('f-pattern');
+    var radius = val('f-radius');
+    var align = val('f-align');
 
     var params = new URLSearchParams();
     if (bg) params.set('bg', bg.replace('#', ''));
@@ -59,6 +61,8 @@ export const CLIENT_SCRIPT = String.raw`(function () {
     if (fs) params.set('fs', fs);
     if (lines) params.set('lines', lines);
     if (pattern) params.set('pattern', pattern);
+    if (radius) params.set('radius', radius);
+    if (align && align !== 'center') params.set('align', align);
 
     var path = '/' + encodeURIComponent(width) + 'x' + encodeURIComponent(height);
     var query = params.toString();
@@ -181,6 +185,8 @@ export const CLIENT_SCRIPT = String.raw`(function () {
       setVal('f-fs', '');
       setVal('f-lines', '');
       setVal('f-pattern', '');
+      setVal('f-radius', '');
+      setVal('f-align', 'center');
       updatePreview();
     });
   }

@@ -112,8 +112,8 @@ test('security headers are present on svg responses', async () => {
   assert.match(getHeader(res, 'content-security-policy') || '', /default-src 'none'/);
 });
 
-test('path normalization avoids duplicate-slash weirdness', async () => {
+test('duplicate slashes on image path redirect to normalized path', async () => {
   const res = await request('//300x200');
-  // normalized to /300x200
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 301);
+  assert.match(getHeader(res, 'location') || '', /\/300x200$/);
 });

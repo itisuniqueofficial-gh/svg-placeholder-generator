@@ -13,10 +13,9 @@ const encoder = new TextEncoder();
  */
 export function buildImageCacheKey(requestUrl, options) {
   const url = new URL(requestUrl);
-  // Use a fixed path for the canonical image resource.
   const canonical = new URL('/_cache/image.svg', url.origin);
 
-  // Stable ordering of parameters.
+  // Stable ordering of parameters (all output-affecting fields).
   canonical.searchParams.set('w', String(options.width));
   canonical.searchParams.set('h', String(options.height));
   canonical.searchParams.set('bg', options.bg);
@@ -25,8 +24,11 @@ export function buildImageCacheKey(requestUrl, options) {
   canonical.searchParams.set('font', options.font);
   canonical.searchParams.set('weight', String(options.weight));
   canonical.searchParams.set('fs', String(options.fontSize));
-  canonical.searchParams.set('lines', options.lines === null ? '' : String(options.lines));
+  canonical.searchParams.set('lines', options.lines === null || options.lines === undefined ? '' : String(options.lines));
   canonical.searchParams.set('pattern', options.pattern || '');
+  canonical.searchParams.set('radius', String(options.radius || 0));
+  canonical.searchParams.set('transparent', options.transparent ? '1' : '0');
+  canonical.searchParams.set('align', options.align || 'center');
 
   return canonical.toString();
 }

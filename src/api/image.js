@@ -68,6 +68,8 @@ export async function handleImageRequest(request, rawParams, url) {
 
   const headers = {
     'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Access-Control-Allow-Origin': '*',
   };
 
   const response = svgResponse(svg, { cacheControl, etag, headers });

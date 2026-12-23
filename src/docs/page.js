@@ -194,6 +194,18 @@ export function renderDocsPage(url) {
                 <label for="f-lines">Max lines</label>
                 <input id="f-lines" name="lines" type="number" min="1" max="20" placeholder="Auto" inputmode="numeric">
               </div>
+              <div class="field">
+                <label for="f-radius">Radius (px)</label>
+                <input id="f-radius" name="radius" type="number" min="0" max="2000" placeholder="0" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="f-align">Text align</label>
+                <select id="f-align" name="align">
+                  <option value="center" selected>Center</option>
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
+                </select>
+              </div>
               <div class="field field-full">
                 <label for="f-pattern">Pattern</label>
                 <select id="f-pattern" name="pattern">
@@ -262,6 +274,13 @@ export function renderDocsPage(url) {
             <div>
               <div class="endpoint-path">/svg?w={width}&amp;h={height}</div>
               <p class="endpoint-desc">Alias for <code>/img</code>. Same behavior and parameters.</p>
+            </div>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-method">GET</span>
+            <div>
+              <div class="endpoint-path">/api/v1/generate?w={width}&amp;h={height}</div>
+              <p class="endpoint-desc">Versioned generation API. Same parameters as <code>/img</code>.</p>
             </div>
           </div>
           <div class="endpoint">
@@ -379,6 +398,24 @@ export function renderDocsPage(url) {
                 <td>enum</td>
                 <td>None</td>
                 <td>Optional background pattern. One of: <code>dots</code>, <code>grid</code>, <code>diagonal</code>, <code>cross</code>.</td>
+              </tr>
+              <tr>
+                <td><code>radius</code></td>
+                <td>integer</td>
+                <td><code>0</code></td>
+                <td>Rounded corner radius in pixels. Range: 0–2000.</td>
+              </tr>
+              <tr>
+                <td><code>transparent</code></td>
+                <td>boolean</td>
+                <td><code>false</code></td>
+                <td>When <code>1</code> or <code>true</code>, background is transparent (pattern can still be used).</td>
+              </tr>
+              <tr>
+                <td><code>align</code></td>
+                <td>enum</td>
+                <td><code>center</code></td>
+                <td>Text alignment: <code>left</code>, <code>center</code>, <code>right</code>.</td>
               </tr>
               <tr>
                 <td><code>nocache</code></td>

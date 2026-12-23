@@ -83,6 +83,9 @@ export function generateSvg(options) {
     fontSize: preferredFontSize,
     lines: maxLines,
     pattern,
+    radius = 0,
+    transparent = false,
+    align = 'center',
   } = options;
 
   const bgColor = safeColor(bg);
@@ -105,9 +108,10 @@ export function generateSvg(options) {
 
   // Vertical positioning: center the text block.
   const totalTextHeight = lines.length * lineHeight;
-  // SVG text y is the baseline; approximate baseline offset as 0.8 * fontSize.
   const firstLineBaseline = (height - totalTextHeight) / 2 + fontSize * 0.82;
-  const centerX = width / 2;
+
+  const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle';
+  const xPos = align === 'left' ? Math.max(8, Math.round(width * 0.08)) : align === 'right' ? width - Math.max(8, Math.round(width * 0.08)) : width / 2;
 
   const tspans = lines
     .map((line, index) => {
@@ -115,34 +119,39 @@ export function generateSvg(options) {
       const y = index === 0 ? firstLineBaseline : undefined;
       const safeLine = escapeSvgText(line === '' ? ' ' : line);
       if (index === 0) {
-        return `    <tspan x="${centerX}" y="${formatNumber(y)}">${safeLine}</tspan>`;
+        return `    <tspan x="${formatNumber(xPos)}" y="${formatNumber(y)}">${safeLine}</tspan>`;
       }
-      return `    <tspan x="${centerX}" dy="${formatNumber(dy)}">${safeLine}</tspan>`;
+      return `    <tspan x="${formatNumber(xPos)}" dy="${formatNumber(dy)}">${safeLine}</tspan>`;
     })
     .join('\n');
 
   const patternDef = buildPattern(pattern, bgColor, fgColor, width, height);
-  const defsBlock = patternDef
-    ? `  <defs>${patternDef.def}\n  </defs>\n`
+  const safeRadius = Math.max(0, Math.min(Number(radius) || 0, Math.min(width, height) / 2));
+  const clipDef = safeRadius > 0 ? `\n    <clipPath id="rclip"><rect width="${width}" height="${height}" rx="${formatNumber(safeRadius)}" ry="${formatNumber(safeRadius)}"/></clipPath>` : '';
+  const defsBlock = (patternDef || clipDef)
+    ? `  <defs>${patternDef ? patternDef.def : ''}${clipDef}\n  </defs>\n`
     : '';
   const patternOverlay = patternDef ? `  ${patternDef.overlay}\n` : '';
+  const bgFill = transparent ? 'none' : bgColor;
+  const clipAttr = safeRadius > 0 ? ' clip-path="url(#rclip)"' : '';
 
-  // Use a stable, readable format. No unnecessary metadata.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${safeLabel}">
   <title>${safeLabel}</title>
-${defsBlock}  <rect width="100%" height="100%" fill="${bgColor}"/>
-${patternOverlay}  <text
-    x="${centerX}"
-    text-anchor="middle"
-    font-family="${safeFontFamily}"
-    font-size="${formatNumber(fontSize)}"
-    font-weight="${escapeXml(String(weight))}"
-    fill="${fgColor}"
-    dominant-baseline="alphabetic"
-  >
+${defsBlock}  <g${clipAttr}>
+    <rect width="100%" height="100%" fill="${bgFill}"/>
+${patternOverlay}    <text
+      x="${formatNumber(xPos)}"
+      text-anchor="${anchor}"
+      font-family="${safeFontFamily}"
+      font-size="${formatNumber(fontSize)}"
+      font-weight="${escapeXml(String(weight))}"
+      fill="${fgColor}"
+      dominant-baseline="alphabetic"
+    >
 ${tspans}
-  </text>
+    </text>
+  </g>
 </svg>`;
 }
 

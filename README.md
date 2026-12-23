@@ -36,11 +36,14 @@ Then open the local URL shown by Wrangler (usually `http://localhost:8787`).
 | `GET`, `HEAD` | `/` | Documentation website |
 | `GET`, `HEAD` | `/docs` | API documentation |
 | `GET`, `HEAD` | `/health` | Health check (JSON) |
+| `GET`, `HEAD` | `/api/v1/health` | Versioned health check (JSON) |
 | `GET`, `HEAD` | `/robots.txt` | Robots directives |
 | `GET`, `HEAD` | `/favicon.ico` | Favicon (SVG) |
 | `GET`, `HEAD` | `/{width}x{height}` | Generate SVG by dimensions |
+| `GET`, `HEAD` | `/{size}` | Square shorthand (e.g. `/500` => 500x500) |
 | `GET`, `HEAD` | `/img?w=...&h=...` | Generate SVG via query params |
 | `GET`, `HEAD` | `/svg?w=...&h=...` | Alias for `/img` |
+| `GET`, `HEAD` | `/api/v1/generate?w=...&h=...` | Versioned generation API |
 
 Unknown routes return `404`. Unsupported methods return `405` with an `Allow` header.
 
@@ -67,6 +70,9 @@ Unknown routes return `404`. Unsupported methods return `405` with an `Allow` he
 | `fs` | number | auto | Font size in px (6–400); auto-fits when omitted |
 | `lines` | integer | auto | Max text lines (1–20) |
 | `pattern` | enum | none | `dots`, `grid`, `diagonal`, `cross` |
+| `radius` | integer | `0` | Rounded corner radius in px (0–2000) |
+| `transparent` | boolean | `false` | `1`/`true` for transparent background |
+| `align` | enum | `center` | Text alignment: `left`, `center`, `right` |
 | `nocache` | boolean | `false` | `1`/`true` to disable immutable caching |
 
 Notes:
@@ -185,6 +191,7 @@ npm install          # Install dev dependencies (wrangler)
 npm run dev          # Local development server
 npm run check        # Syntax/module checks
 npm test             # Run automated tests
+npm run bench        # Run local performance micro-benchmarks
 npm run ci           # check + tests
 npm run deploy       # Deploy to Cloudflare Workers
 ```

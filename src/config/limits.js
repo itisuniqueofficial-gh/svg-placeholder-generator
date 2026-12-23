@@ -21,6 +21,8 @@ export const LIMITS = {
   MIN_FONT_WEIGHT: 100,
   MAX_FONT_WEIGHT: 900,
 
+  MAX_RADIUS: 2000,
+
   // Cache TTL in seconds for deterministic images.
   CACHE_MAX_AGE: 31536000, // 1 year
   // Short cache for docs/health to allow updates while still being edge-friendly.
@@ -35,6 +37,8 @@ export const DEFAULTS = {
   text: null, // computed as "{w} × {h}" when omitted
   pattern: false,
   nocache: false,
+  radius: 0,
+  transparent: false,
 };
 
 export const FONT_FAMILIES = {
